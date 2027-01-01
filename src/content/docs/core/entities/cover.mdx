@@ -51,6 +51,7 @@ Cover entities have these properties on top of the [generic entity properties](/
 | `closed_tilt_positions` | `list[int] \| None` | `None` | The tilts where the slats are closed: 0, 100, or both. `None` means the default. See [Tilt position](#tilt-position). |
 | `tilt_start_angle` | `int \| None` | `None` | The angle of the slats at tilt 0, from -90 to 90 degrees. Set it together with `tilt_end_angle`, to a different value. |
 | `tilt_end_angle` | `int \| None` | `None` | The angle of the slats at tilt 100, from -90 to 90 degrees. Set it together with `tilt_start_angle`, to a different value. |
+| `opening_direction` | `CoverOpeningDirection \| None` | `None` | The direction the cover moves when it opens. `None` means you don't know. See [Opening direction](#opening-direction). |
 | `device_class` | `CoverDeviceClass \| None` | `None` | What kind of cover it is. See [Device classes](#device-classes). |
 | `supported_speeds` | `list[str] \| None` | `None` | The speeds the cover can move at when it opens, closes, or moves to a position. `None` or an empty list means no speed selection. Use the standard speeds `CoverSpeed.FAST`, `CoverSpeed.MEDIUM`, and `CoverSpeed.SLOW` from `homeassistant.components.cover` where they fit your device. An action without a speed moves the cover at the device's default speed. |
 
@@ -109,6 +110,25 @@ Home Assistant raises a `ValueError` when the values are invalid or contradict e
 - The open position is also a closed position, including a default. A cover that is only closed at 100 also sets `open_tilt_position`, because the default open position is 100.
 
 Home Assistant checks the values when it writes the state of a cover that supports `SET_TILT_POSITION`, and when `toggle_tilt` runs. If the check fails while the entity is added, the entity is not added. If it fails on a later state write, the state of the entity stops updating. If it fails in `toggle_tilt`, the action fails. Check the values you read from a device before you set them.
+
+## Opening direction
+
+Two covers with the same device class can open in different directions: one sliding gate opens to the left, and another to the right. If your device knows its direction, set `opening_direction` to a value from `CoverOpeningDirection`:
+
+| Value | Description |
+| ----- | ----------- |
+| `UP` | The cover moves up when it opens, like a garage door. |
+| `DOWN` | The cover moves down when it opens, like a car window. |
+| `LEFT` | The cover moves to the left when it opens, seen from inside. |
+| `RIGHT` | The cover moves to the right when it opens, seen from inside. |
+
+For a gate, inside is the side of the home.
+
+The direction often depends on how the cover was installed, so many integrations can't know it. Leave the property at `None` then. Don't guess it from the device class: the frontend already has a default drawing for each device class.
+
+Users can set the direction of gates and curtains in the entity settings. Home Assistant stores their choice in the [entity registry options](/core/entities/registry/) and uses it instead of your value. You do not have to do anything for it.
+
+Home Assistant adds the direction as the `opening_direction` state attribute when you or the user set it. The recorder doesn't store this attribute. The direction describes the cover and doesn't change what a position means: 0 is still closed, and 100 is still fully open.
 
 ## Device classes
 
